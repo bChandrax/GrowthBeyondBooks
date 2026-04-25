@@ -1,10 +1,13 @@
+import { useInView } from '../hooks/useAnimations.js'
+
 const PILLARS = [
   {
     id: 1,
     icon: 'auto_stories',
     title: 'Curated Insight',
-    body: 'A distilled collection of timeless principles, extracted from the world\'s most influential texts and adapted for modern implementation.',
+    body: "A distilled collection of timeless principles, extracted from the world's most influential texts and adapted for modern implementation.",
     cta: 'Learn More',
+    rotation: '-1deg',
   },
   {
     id: 2,
@@ -12,6 +15,7 @@ const PILLARS = [
     title: 'Communal Growth',
     body: 'Growth is not a solitary endeavor. Join a network of resilient individuals dedicated to collective elevation and mutual support.',
     cta: 'Explore Circles',
+    rotation: '1deg',
   },
   {
     id: 3,
@@ -19,25 +23,47 @@ const PILLARS = [
     title: 'Active Impact',
     body: 'Transmute your learning into tangible outcomes. We provide the framework for civic contribution and ecological restoration.',
     cta: 'View Projects',
+    rotation: '-1deg',
   },
 ]
 
 export default function Pillars() {
+  const [headerRef, headerVisible] = useInView()
+  const [gridRef,   gridVisible]   = useInView()
+
   return (
     <div className="pillars">
       <div className="pillars__inner">
         {/* Header */}
-        <div className="pillars__header">
+        <div
+          ref={headerRef}
+          className={`pillars__header${headerVisible ? ' pillars__header--in' : ''}`}
+        >
           <h2 className="pillars__title handwritten">The Three Pillars</h2>
-          <div className="pillars__title-rule" />
+          <div className="pillars__title-rule">
+            <div className="pillars__title-rule-fill" />
+          </div>
         </div>
 
         {/* Cards grid */}
-        <div className="pillars__grid">
-          {PILLARS.map(({ id, icon, title, body, cta }) => (
-            <div key={id} className={`pillar-card tape-effect pillar-card--${id}`}>
+        <div
+          ref={gridRef}
+          className="pillars__grid"
+        >
+          {PILLARS.map(({ id, icon, title, body, cta, rotation }, i) => (
+            <div
+              key={id}
+              className={`pillar-card tape-effect${gridVisible ? ' pillar-card--in' : ''}`}
+              style={{
+                '--rotation': rotation,
+                '--card-delay': `${i * 120}ms`,
+              }}
+            >
               {/* Dark hover overlay */}
               <div className="pillar-card__overlay" aria-hidden="true" />
+
+              {/* Shine sweep on hover */}
+              <div className="pillar-card__shine" aria-hidden="true" />
 
               {/* Content */}
               <div className="pillar-card__content">
@@ -52,7 +78,7 @@ export default function Pillars() {
                 <div className="pillar-card__footer">
                   <button className="pillar-card__link handwritten">
                     {cta}
-                    <span className="material-symbols-outlined" style={{ fontSize: '1rem' }}>
+                    <span className="pillar-card__arrow material-symbols-outlined">
                       arrow_forward
                     </span>
                   </button>
